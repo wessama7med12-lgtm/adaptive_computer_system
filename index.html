@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أنظمة الحاسوب | منصتي التكيفية</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;color:#26215c;background:linear-gradient(160deg,#bde8ff,#c9f7e3 55%,#fff3b0);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;flex-wrap:wrap;gap:8px}
+.brand{font-weight:800;font-size:20px;color:#5b21b6}
+nav button,.btn{background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:16px;cursor:pointer;margin:3px}
+.btn.alt{background:#059669}.btn.pink{background:#ec4899}.btn:disabled{background:#a5a3c7;cursor:not-allowed}
+main{max-width:900px;margin:0 auto;padding:10px 16px 60px}
+.card{background:rgba(255,255,255,.92);border-radius:20px;padding:22px;margin:14px 0;box-shadow:0 6px 24px rgba(91,33,182,.15)}
+h1{color:#5b21b6;font-size:34px;margin:6px 0}h2{color:#6d28d9}h3{color:#047857}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{background:#fff;border:3px solid #fbbf24;border-radius:16px;padding:14px}
+.tile:nth-child(2n){border-color:#34d399}.tile:nth-child(3n){border-color:#f472b6}.tile:nth-child(4n){border-color:#38bdf8}
+input,select{width:100%;padding:12px;margin:6px 0 14px;border:2px solid #c4b5fd;border-radius:12px;font-size:16px}
+label{font-weight:700}
+.opt{display:block;width:100%;text-align:right;background:#f5f3ff;border:2px solid #ddd6fe;border-radius:14px;padding:13px;margin:8px 0;font-size:17px;cursor:pointer}
+.opt:hover{border-color:#7c3aed}.opt.right{background:#d1fae5;border-color:#059669}.opt.wrong{background:#fee2e2;border-color:#ef4444}
+.feed{background:#ecfdf5;border-right:6px solid #059669;border-radius:12px;padding:12px;margin:10px 0}
+.feed.bad{background:#fff7ed;border-color:#f59e0b}
+.bar{height:16px;background:#e5e7eb;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#fbbf24,#ec4899)}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid #e5e7eb;padding:8px;text-align:right}
+.badge{display:inline-block;background:#fef3c7;border-radius:999px;padding:3px 12px;font-weight:700}
+.locked{opacity:.55}.small{font-size:14px;color:#4b4568}
+@media print{header,nav,.noprint{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">💻 أنظمة الحاسوب | منصتي التكيفية</div>
+<nav>
+<button onclick="show('home')">الرئيسية</button>
+<button onclick="show('how')">كيف يعمل التكيّف؟</button>
+<button onclick="openLearner()">دخول المتعلم</button>
+<button onclick="openTeacher()">لوحة المعلم</button>
+</nav>
+</header>
+<main id="app"></main>
+<script>
+const SKILLS=['المكونات المادية والبرمجيات','وحدات الإدخال والإخراج','المعالجة والذاكرة والتخزين','نظام التشغيل والتطبيقات'];
+const PATHS=[{id:0,name:'المبتدئ',icon:'🌱'},{id:1,name:'المتوسط',icon:'🚀'},{id:2,name:'المتقدم',icon:'🏆'}];
+// [skill, question, options, correctIndex, explanation]
+const DIAG=[
+[0,'أي مما يلي يُعد من المكونات المادية؟',['برنامج الرسم','الشاشة','نظام التشغيل','لعبة الحاسوب'],1,'الشاشة جزء نلمسه ونراه، فهي مكوّن مادي، أما البرامج فهي برمجيات.'],
+[0,'البرمجيات هي:',['أجزاء نلمسها بأيدينا','تعليمات وبرامج تشغّل الحاسوب','أسلاك التوصيل','بطارية الجهاز'],1,'البرمجيات تعليمات غير ملموسة مثل التطبيقات والألعاب.'],
+[0,'لوحة المفاتيح مثال على:',['برمجيات','مكونات مادية','نظام تشغيل','ملف'],1,'لوحة المفاتيح قطعة حقيقية نلمسها، فهي من المكونات المادية.'],
+[1,'أي وحدة تُستخدم لإدخال الصوت؟',['السماعة','الميكروفون','الطابعة','الشاشة'],1,'الميكروفون يدخل الصوت إلى الحاسوب، فهو وحدة إدخال.'],
+[1,'الطابعة تُعد وحدة:',['إدخال','إخراج','معالجة','تخزين'],1,'الطابعة تخرج النتيجة على الورق، فهي وحدة إخراج.'],
+[1,'عند كتابة واجبك وطباعته، وحدة الإخراج هي:',['لوحة المفاتيح','الفأرة','الطابعة','الكاميرا'],2,'لوحة المفاتيح للإدخال، والطابعة تُخرج الورقة المطبوعة.'],
+[2,'وحدة المعالجة المركزية CPU تشبه:',['عقل الحاسوب','ذاكرة الصور','الشاشة','مصدر الكهرباء'],0,'المعالج ينفذ التعليمات والحسابات، لذلك يشبه العقل.'],
+[2,'أين تُحفظ صورك حتى بعد إطفاء الحاسوب؟',['الذاكرة العشوائية RAM','وحدة التخزين الدائم','الشاشة','الفأرة'],1,'التخزين الدائم يحتفظ بالملفات بعد الإطفاء، أما RAM فتفرغ.'],
+[2,'الذاكرة العشوائية RAM تتميز بأنها:',['تحفظ الملفات دائماً','سريعة وتفرغ عند الإطفاء','تطبع الورق','تعرض الصور'],1,'RAM ذاكرة عمل مؤقتة سريعة تفرغ عند إطفاء الجهاز.'],
+[3,'وظيفة نظام التشغيل الأساسية:',['رسم الصور فقط','إدارة الجهاز وتشغيل التطبيقات','طباعة الأوراق','توصيل الأسلاك'],1,'نظام التشغيل يدير المكونات ويشغّل التطبيقات.'],
+[3,'أي مما يلي تطبيق وليس نظام تشغيل؟',['ويندوز','أندرويد','برنامج تحرير الصور','لينكس'],2,'برنامج تحرير الصور تطبيق يعمل فوق نظام التشغيل.'],
+[3,'إذا لم يفتح تطبيق على هاتفك، أول خطوة مناسبة:',['كسر الهاتف','إغلاق التطبيق وإعادة فتحه','حذف كل الصور','إطفاء الشاشة نهائياً'],1,'إعادة فتح التطبيق خطوة بسيطة وآمنة لتشخيص المشكلة.']
+];
+// lessons[path][lesson] = {t,goal,explain,example,act:[q,opts,ans,why],quiz:[[q,opts,ans,why]x3]}
+function L(t,goal,explain,example,act,quiz){return{t,goal,explain,example,act,quiz}}
+const LESSONS=[
+[ // beginner
+L('أجزاء الحاسوب','أميّز المكونات المادية من البرمجيات','المكونات المادية أجزاء نلمسها: الشاشة والفأرة ولوحة المفاتيح. البرمجيات برامج لا نلمسها: الألعاب وبرنامج الرسم.','هاتفك نفسه مكوّن مادي، وتطبيق الكاميرا برمجية.',['لعبة على الحاسوب هي:',['مكوّن مادي','برمجية','سلك','شاشة'],1,'اللعبة برنامج لا نلمسه، فهي برمجية.'],
+[['السماعات من:',['البرمجيات','المكونات المادية','الملفات','نظام التشغيل'],1,'السماعات قطعة نلمسها.'],['برنامج الكتابة مثال على:',['برمجيات','مكونات مادية','وحدة إخراج','ذاكرة'],0,'برنامج الكتابة تعليمات تشغّل الجهاز.'],['أيها نلمسه بيدنا؟',['اللعبة','الفأرة','نظام التشغيل','الملف'],1,'الفأرة قطعة حقيقية.']]),
+L('إدخال أم إخراج؟','أصنّف وحدات الإدخال والإخراج','وحدات الإدخال تُدخل المعلومات: لوحة المفاتيح والفأرة والميكروفون والكاميرا. وحدات الإخراج تعرض النتيجة: الشاشة والسماعات والطابعة.','تكتب بلوحة المفاتيح (إدخال) وتقرأ على الشاشة (إخراج).',['الكاميرا وحدة:',['إخراج','إدخال','معالجة','تخزين'],1,'الكاميرا تدخل الصور إلى الجهاز.'],
+[['الشاشة وحدة:',['إدخال','إخراج','تخزين','معالجة'],1,'الشاشة تعرض النتيجة.'],['الميكروفون يدخل:',['الصوت','الصور','الورق','الكهرباء'],0,'الميكروفون يدخل الصوت.'],['السماعات تخرج:',['النص','الصوت','الصور المطبوعة','الملفات'],1,'السماعات تخرج الصوت.']]),
+L('أين تُحفظ الصور والملفات؟','أفرّق بين RAM والتخزين الدائم وأعرف دور المعالج','المعالج CPU عقل الحاسوب ينفذ التعليمات. RAM ذاكرة عمل سريعة تفرغ عند الإطفاء. التخزين الدائم يحفظ الصور والملفات حتى بعد الإطفاء.','RAM مثل طاولة العمل، والتخزين مثل الخزانة التي تحفظ أغراضك.',['صورك المحفوظة تبقى في:',['RAM','التخزين الدائم','الشاشة','السماعة'],1,'التخزين الدائم يحتفظ بالملفات.'],
+[['CPU يشبه:',['العقل','الخزانة','الشاشة','الطابعة'],0,'المعالج ينفذ التعليمات كالعقل.'],['عند إطفاء الجهاز تفرغ:',['وحدة التخزين','RAM','الفلاشة','القرص'],1,'RAM مؤقتة.'],['الفلاشة وحدة:',['إخراج','تخزين','معالجة','إدخال صوت'],1,'الفلاشة تحفظ الملفات.']]),
+L('ما نظام التشغيل؟','أشرح وظيفة نظام التشغيل وأفرّق بينه وبين التطبيقات','نظام التشغيل مثل مدير المدرسة: ينظم كل شيء ويشغّل التطبيقات. التطبيقات برامج لمهمة محددة مثل الرسم أو الكتابة.','ويندوز وأندرويد نظاما تشغيل، وبرنامج الرسم تطبيق.',['أندرويد هو:',['تطبيق رسم','نظام تشغيل','وحدة إخراج','ملف'],1,'أندرويد يدير الهاتف ويشغّل التطبيقات.'],
+[['وظيفة نظام التشغيل:',['إدارة الجهاز وتشغيل التطبيقات','الطباعة فقط','حفظ الصور فقط','توصيل الأسلاك'],0,'هو المدير العام للجهاز.'],['برنامج تحرير الفيديو:',['نظام تشغيل','تطبيق','مكوّن مادي','ذاكرة'],1,'تطبيق لمهمة محددة.'],['رحلة البيانات تبدأ بـ:',['الإخراج','الإدخال','التخزين','الطباعة'],1,'ندخل البيانات أولاً ثم تعالج.']])
+],
+[ // intermediate
+L('تصنيف مكونات جديدة','أصنّف مكونات لم أرها من قبل مع التعليل','اسأل نفسك: هل ألمسها؟ إذن مادية. هل هي تعليمات؟ إذن برمجية. الماسح الضوئي مادي يدخل صورة الورقة، ومتصفح الإنترنت برمجية.','الماسح في مكتبة المدرسة يدخل صفحات الكتاب صوراً.',['المتصفح مثال على:',['مكوّن مادي','برمجية','وحدة إدخال','تخزين'],1,'المتصفح برنامج.'],
+[['الماسح الضوئي وحدة:',['إخراج','إدخال','معالجة','تخزين دائم'],1,'يدخل صورة الورقة.'],['بطاقة الشبكة من:',['البرمجيات','المكونات المادية','التطبيقات','الملفات'],1,'قطعة داخل الجهاز.'],['مشغّل الفيديو:',['برمجية','شاشة','سلك','ذاكرة'],0,'برنامج يعرض الفيديو.']]),
+L('رحلة البيانات','أتتبع البيانات من الإدخال إلى الإخراج والتخزين','تكتب حرفاً بلوحة المفاتيح (إدخال)، يعالجه المعالج، يظهر على الشاشة (إخراج)، وعند الحفظ يذهب إلى التخزين الدائم.','صورة تلتقطها بالكاميرا: إدخال ثم معالجة ثم عرض وحفظ.',['بعد إدخال البيانات، الخطوة التالية:',['المعالجة','الطباعة دائماً','الإطفاء','الحذف'],0,'المعالج يعالج ما أُدخل.'],
+[['عند حفظ ملف تنتقل البيانات إلى:',['RAM فقط','التخزين الدائم','السماعة','الفأرة'],1,'الحفظ يعني التخزين الدائم.'],['عرض النتيجة على الشاشة:',['إدخال','إخراج','معالجة','تخزين'],1,'الشاشة وحدة إخراج.'],['ترتيب الرحلة الصحيح:',['إخراج، إدخال، معالجة','إدخال، معالجة، إخراج','معالجة، إخراج، إدخال','تخزين، إدخال، إخراج'],1,'إدخال ثم معالجة ثم إخراج.']]),
+L('RAM أم تخزين دائم؟','أقارن الذاكرة العشوائية بالتخزين الدائم','RAM سريعة وصغيرة نسبياً ومؤقتة، والتخزين الدائم أبطأ وأكبر ويحتفظ بالملفات. زيادة RAM تساعد على فتح تطبيقات كثيرة معاً.','طاولة عمل كبيرة (RAM) تعني أوراقاً أكثر أمامك دون ازدحام.',['فتح تطبيقات كثيرة معاً يحتاج غالباً:',['RAM أكبر','شاشة أكبر','طابعة أسرع','سماعات أعلى'],0,'RAM هي مساحة العمل.'],
+[['الملفات بعد الإطفاء تبقى في:',['RAM','التخزين الدائم','المعالج','الشاشة'],1,'التخزين الدائم يحتفظ بها.'],['الأسرع عادة:',['القرص','RAM','الفلاشة','الطابعة'],1,'RAM ذاكرة عمل سريعة.'],['وحدة قياس التخزين الكبيرة:',['غيغابايت','بكسل','هرتز الشاشة','ديسيبل'],0,'السعة تقاس بالغيغابايت.']]),
+L('نظام التشغيل والتطبيقات','أفرّق بعمق بين نظام التشغيل والتطبيقات','نظام التشغيل يدير الذاكرة والملفات والمكونات ويوفر بيئة للتطبيقات. كل تطبيق يعمل فوقه ويطلب خدماته.','بدون نظام تشغيل لا تفتح التطبيقات أصلاً.',['من يدير الملفات والمكونات؟',['التطبيق','نظام التشغيل','الشاشة','الفأرة'],1,'نظام التشغيل هو المدير.'],
+[['تحديث نظام التشغيل يفيد في:',['الأمان وإصلاح الأخطاء','تكبير الشاشة','زيادة الورق','تغيير الأسلاك'],0,'التحديثات تحسن الأمان.'],['التطبيق يعمل:',['بدون نظام تشغيل','فوق نظام التشغيل','داخل الطابعة','في السماعة'],1,'يحتاج بيئة نظام التشغيل.'],['لينكس مثال على:',['تطبيق','نظام تشغيل','وحدة إخراج','ملف'],1,'لينكس نظام تشغيل.']])
+],
+[ // advanced
+L('تشخيص الأعطال','أشخّص أعطالاً بسيطة مع التعليل','شاشة سوداء: تحقق من الكهرباء والسلك أولاً. لا صوت: تحقق من كتم الصوت والسماعات. بطء: أغلق تطبيقات زائدة. ملف اختفى: ابحث عنه وتحقق من سلة المحذوفات.','ابدأ دائماً بالأسباب الأبسط والأكثر احتمالاً.',['شاشة لا تعرض شيئاً، أول فحص:',['شراء حاسوب جديد','الكهرباء وسلك الشاشة','حذف الملفات','تغيير نظام التشغيل'],1,'الأبسط أولاً: التوصيل والكهرباء.'],
+[['لا يخرج صوت، أول فحص:',['كتم الصوت وتوصيل السماعات','حذف الصور','كسر الجهاز','إطفاء الشاشة'],0,'غالباً كتم أو توصيل.'],['حاسوب بطيء مع تطبيقات كثيرة مفتوحة، الحل الأول:',['إغلاق التطبيقات الزائدة','شراء طابعة','حذف نظام التشغيل','فصل الشاشة'],0,'يحرر RAM.'],['اختفى ملف، أبحث أولاً في:',['سلة المحذوفات والبحث','السماعات','الطابعة','لوحة المفاتيح'],0,'قد يكون محذوفاً أو منقولاً.']]),
+L('اختيار المكونات','أختار مكونات مناسبة لاستخدام مع التعليل','لتحرير الفيديو: معالج قوي وRAM كبيرة وتخزين واسع سريع. للكتابة والتصفح يكفي جهاز متوسط. الاختيار يوازن الحاجة والكلفة.','حاسوب مكتبة المدرسة للبحث والقراءة لا يحتاج مواصفات ألعاب.',['لتحرير فيديو مدرسي الأهم:',['معالج قوي وRAM كبيرة','سماعات ملونة','فأرة لاسلكية فقط','شاشة صغيرة'],0,'المعالجة والذاكرة حاسمتان.'],
+[['لتخزين صور كثيرة نحتاج:',['سعة تخزين كبيرة','RAM صغيرة','طابعة سريعة','ميكروفون'],0,'الصور تستهلك سعة.'],['للألعاب الثقيلة مهم:',['بطاقة رسوميات قوية','لوحة مفاتيح عادية','كاميرا','فلاشة صغيرة'],0,'الرسوميات تعالج الصور المتحركة.'],['اختيار المكونات الجيد يوازن:',['الحاجة والكلفة','اللون فقط','الحجم فقط','الاسم فقط'],0,'لا نشتري أكثر من الحاجة.']]),
+L('أداء النظام','أحلل علاقة المعالج والذاكرة والتخزين بالأداء','الأداء منظومة: معالج سريع مع RAM قليلة يختنق، وتخزين بطيء يؤخر فتح البرامج. التخزين السريع SSD يسرّع الإقلاع وفتح الملفات.','أضعف حلقة في السلسلة تحدّ الأداء الكلي.',['إقلاع بطيء جداً قد يتحسن بـ:',['تخزين SSD سريع','سماعات جديدة','فأرة أكبر','شاشة أفتح'],0,'SSD يسرّع قراءة النظام.'],
+[['معالج قوي وRAM قليلة يعني:',['اختناقاً عند تعدد المهام','أداء مثالياً دائماً','تخزيناً أكبر','صوتاً أعلى'],0,'الذاكرة تحدّ العمل.'],['SSD أسرع من القرص التقليدي لأنه:',['بلا أجزاء متحركة','أكبر حجماً','أثقل','أقدم'],0,'ذاكرة إلكترونية سريعة.'],['قياس أداء المعالج يرتبط بـ:',['سرعة تنفيذ التعليمات','حجم الشاشة','لون الجهاز','عدد الأسلاك'],0,'ينفذ تعليمات أكثر بزمن أقل.']]),
+L('صمّم نظام مكتبة المدرسة','أصمم نظام حاسوب متكاملاً وأبرر اختياراتي','نظام المكتبة: حاسوب بمعالج متوسط وRAM كافية وتخزين واسع للكتب الرقمية، شاشة واضحة، طابعة، ماسح، وسماعات للقراءة الصوتية، مع نظام تشغيل محدّث وحسابات للطلبة.','كل مكوّن يخدم هدفاً: البحث، القراءة، الطباعة، الحفظ.',['لمكتبة مدرسة، التخزين الواسع مهم لـ:',['الكتب والملفات الرقمية','الألعاب','تزيين الجهاز','الصوت فقط'],0,'المحتوى الرقمي يحتاج سعة.'],
+[['الماسح في المكتبة يفيد في:',['رقمنة صفحات الكتب','الطباعة','عرض الفيديو','تشغيل الصوت'],0,'يحوّل الورق إلى صور رقمية.'],['حسابات منفصلة للطلبة تفيد في:',['حفظ تقدم كل طالب وخصوصيته','تسريع الشاشة','زيادة الورق','تكبير الصوت'],0,'لكل طالب بياناته.'],['تحديث نظام التشغيل دورياً:',['يحمي من الثغرات','يبطل الجهاز','يحذف الكتب','يوقف الطابعة'],0,'الأمان والاستقرار.']])
+]];
+const REMEDIAL=[
+['أيها برمجية؟',['الشاشة','برنامج الرسم','الفأرة','السلك'],1,'البرامج تعليمات لا نلمسها.'],
+['أيها وحدة إدخال؟',['الطابعة','السماعة','لوحة المفاتيح','الشاشة'],2,'لوحة المفاتيح تدخل الحروف.'],
+['أين تبقى الملفات بعد الإطفاء؟',['RAM','التخزين الدائم','المعالج','الشاشة'],1,'التخزين الدائم يحتفظ بها.'],
+['من يشغّل التطبيقات ويدير الجهاز؟',['نظام التشغيل','الطابعة','الكاميرا','الفلاشة'],0,'نظام التشغيل هو المدير.']];
+const ENRICH=['تحدي إثرائي: صمّم نظام حاسوب لمكتبة مدرستك واشرح مكوناته ولماذا اخترتها.',['أفضل تبرير لاختيار SSD لمكتبة مزدحمة:',['يسرّع فتح الكتب والبرامج لطلبة كثيرين','لونه أجمل','أثقل فيثبت الجهاز','يحتاج ورقاً أكثر'],0,'السرعة تخدم طلبة كثيرين بوقت قصير.']];
+const DEMO=[
+{code:'demo-low',name:'متعلم تجريبي منخفض',pin:'1111',diag:33,path:0,progress:25,skills:[33,33,33,33],support:true,demo:true},
+{code:'demo-mid',name:'متعلم تجريبي متوسط',pin:'2222',diag:67,path:1,progress:50,skills:[67,67,67,67],support:false,demo:true},
+{code:'demo-high',name:'متعلم تجريبي مرتفع',pin:'3333',diag:92,path:2,progress:100,skills:[100,100,100,100],support:false,demo:true}];
+const $=id=>document.getElementById(id);
+const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return ''+h};
+const load=()=>JSON.parse(localStorage.getItem('acs_learners')||'{}');
+const save=o=>localStorage.setItem('acs_learners',JSON.stringify(o));
+let me=null; // current learner code
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function show(v){({home,how,auth,pathView,teacher})[v]&&({home,how,auth,pathView,teacher})[v]()}
+function home(){$('app').innerHTML=`<div class="card"><h1>أنظمة الحاسوب 💡</h1>
+<p>درس تفاعلي تكيّفي لطلبة الصف السابع الأساسي في مادة التكنولوجيا: المكونات المادية والبرمجيات، وحدات الإدخال والإخراج، المعالجة والذاكرة والتخزين، ونظام التشغيل والتطبيقات.</p>
+<p>تبدأ باختبار تشخيصي قصير، فيختار النظام مسارك المناسب: مبتدئ أو متوسط أو متقدم، وتتقدم من مسار إلى أعلى كلما أتقنت دروسك.</p>
+<button class="btn" onclick="openLearner()">ابدأ التعلم</button>
+<button class="btn alt" onclick="show('how')">كيف يعمل التكيّف؟</button></div>
+<div class="card"><h2>🎯 الأهداف التعليمية</h2><ol>
+<li>أميّز بين المكونات المادية والبرمجيات مع مثال على كل منهما.</li>
+<li>أصنّف وحدات الإدخال والإخراج وأشرح وظيفة كل وحدة.</li>
+<li>أشرح دور وحدة المعالجة المركزية CPU بوصفها عقل الحاسوب.</li>
+<li>أفرّق بين الذاكرة العشوائية RAM ووحدات التخزين الدائم.</li>
+<li>أشرح وظيفة نظام التشغيل وأفرّق بينه وبين التطبيقات.</li>
+<li>أتتبع رحلة البيانات: إدخال ← معالجة ← إخراج و/أو تخزين.</li></ol>
+<h2>🧭 المهارات الأربع المتتبعة</h2><div class="grid">${SKILLS.map((s,i)=>`<div class="tile"><b>مهارة ${i+1}</b><br>${s}</div>`).join('')}</div></div>`}
+function how(){$('app').innerHTML=`<div class="card"><h2>كيف يعمل التكيّف؟</h2>
+<p><b>التشخيص:</b> اختبار من 12 سؤالاً، 3 أسئلة لكل مهارة من المهارات الأربع، فيقيس النظام إتقان كل مهارة على حدة.</p>
+<p><b>التصنيف التلقائي:</b> أقل من 50% مسار مبتدئ 🌱، من 50% إلى 74% مسار متوسط 🚀، و75% فأكثر مسار متقدم 🏆. لا يختار المتعلم مستواه بنفسه؛ المسار نتيجة تحليل أدائه، ويعرض النظام سبب القرار.</p>
+<p><b>الإتقان والانتقال:</b> كل مسار 4 دروس قصيرة بأنشطة وتقويم تكويني وتغذية راجعة مفسرة. لا يُفتح المسار الأعلى إلا بعد إتقان الحالي بنسبة 80% فأكثر.</p>
+<p><b>الدعم:</b> نتيجة أقل من 60% تقود إلى نشاط علاجي يستهدف المهارة الضعيفة ثم إعادة تقويم، وبين 60% و79% دعم إضافي وإعادة. المتقدم المتقن يحصل على نشاط إثرائي وشارة إتمام.</p>
+<p><b>حفظ التقدم:</b> تُحفظ بياناتك في متصفح هذا الجهاز (نسخة GitHub Pages الثابتة) فتستأنف من آخر نقطة على نفس الجهاز. النسخة الخادمية على رابط Muse تحفظ عبر الأجهزة.</p></div>`}
+function openLearner(){const s=localStorage.getItem('acs_session');if(s&&load()[s]){me=s;pathView()}else auth()}
+function auth(){$('app').innerHTML=`<div class="grid">
+<div class="card"><h2>تسجيل متعلم جديد</h2>
+<label>الاسم</label><input id="rname"><label>الصف/الشعبة</label><input id="rclass" placeholder="السابع أ">
+<label>رمز المتعلم (فريد)</label><input id="rcode"><label>رقم سري قصير PIN</label><input id="rpin" type="password" inputmode="numeric">
+<button class="btn" onclick="register()">سجّل وابدأ التشخيص</button><p id="rmsg" class="small"></p></div>
+<div class="card"><h2>تسجيل الدخول</h2>
+<label>رمز المتعلم</label><input id="lcode"><label>الرقم السري PIN</label><input id="lpin" type="password" inputmode="numeric">
+<button class="btn alt" onclick="login()">دخول واستئناف</button><p id="lmsg" class="small"></p>
+<p class="small">حسابات تجريبية للتقييم: demo-low / 1111، demo-mid / 2222، demo-high / 3333</p></div></div>`}
+function register(){const name=$('rname').value.trim(),cls=$('rclass').value.trim(),code=$('rcode').value.trim(),pin=$('rpin').value.trim();
+if(!name||!code||pin.length<4){$('rmsg').textContent='عبّئ الاسم والرمز ورقماً سرياً من 4 أرقام على الأقل.';return}
+const all=load();if(all[code]||DEMO.some(d=>d.code===code)){$('rmsg').textContent='هذا الرمز مستخدم، اختر رمزاً آخر.';return}
+all[code]={name,cls,code,pinHash:hash(pin),diag:null,skills:null,path:null,lessons:{},transitions:[],last:'diagnostic',support:false};
+save(all);me=code;localStorage.setItem('acs_session',code);diagnostic()}
+function login(){const code=$('lcode').value.trim(),pin=$('lpin').value.trim();const all=load();
+const demo=DEMO.find(d=>d.code===code);
+if(demo&&demo.pin===pin&&!all[code]){all[code]={name:demo.name,cls:'تجريبي',code,pinHash:hash(pin),diag:demo.diag,skills:demo.skills,path:demo.path,lessons:{},transitions:[],last:'path',support:demo.support,demo:true};save(all)}
+const u=all[code];if(!u||u.pinHash!==hash(pin)){$('lmsg').textContent='الرمز أو الرقم السري غير صحيح.';return}
+me=code;localStorage.setItem('acs_session',code);
+if(u.diag===null)diagnostic();else pathView()}
+function logout(){localStorage.removeItem('acs_session');me=null;home()}
+let diagAns=[];
+function diagnostic(){diagAns=new Array(12).fill(null);
+$('app').innerHTML=`<div class="card"><h2>الاختبار التشخيصي (12 سؤالاً)</h2><p>أجب عن كل الأسئلة، وسيحدد النظام مسارك تلقائياً حسب نتيجتك في كل مهارة.</p>
+${DIAG.map((q,i)=>`<h3>${i+1}. ${q[1]}</h3><p class="small">مهارة: ${SKILLS[q[0]]}</p>${q[2].map((o,j)=>`<button class="opt" id="d${i}_${j}" onclick="pickDiag(${i},${j})">${o}</button>`).join('')}`).join('')}
+<button class="btn" onclick="finishDiag()">إنهاء التشخيص وعرض مساري</button><p id="dmsg" class="small"></p></div>`}
+function pickDiag(i,j){diagAns[i]=j;DIAG[i][2].forEach((_,k)=>$('d'+i+'_'+k).style.borderColor=k===j?'#7c3aed':'#ddd6fe')}
+function finishDiag(){if(diagAns.includes(null)){$('dmsg').textContent='أجب عن كل الأسئلة أولاً.';return}
+const per=[0,0,0,0];let total=0;DIAG.forEach((q,i)=>{if(diagAns[i]===q[3]){per[q[0]]++;total++}});
+const pct=Math.round(total/12*100),skills=per.map(x=>Math.round(x/3*100));
+const path=pct<50?0:pct<75?1:2;
+const all=load(),u=all[me];u.diag=pct;u.skills=skills;u.path=path;u.last='path';
+u.support=pct<60||skills.some(s=>s<50);
+u.transitions.push(`تشخيص ${pct}% ← مسار ${PATHS[path].name}`);
+save(all);
+const strong=SKILLS[skills.indexOf(Math.max(...skills))],weak=SKILLS[skills.indexOf(Math.min(...skills))];
+$('app').innerHTML=`<div class="card"><h2>نتيجة التشخيص: ${pct}%</h2>
+<div class="bar"><i style="width:${pct}%"></i></div>
+<h3>لماذا أنا في هذا المسار؟</h3>
+<p>نتيجتك ${pct}%، وقاعدة التصنيف: أقل من 50% مبتدئ، 50–74% متوسط، 75% فأكثر متقدم. لذلك وجّهك النظام تلقائياً إلى مسار <b>${PATHS[path].icon} ${PATHS[path].name}</b>.</p>
+<p>أقوى مهاراتك: <b>${strong}</b>. المهارة التي تحتاج تركيزاً: <b>${weak}</b>.</p>
+${skills.map((s,i)=>`<p>${SKILLS[i]}: ${s}%</p><div class="bar"><i style="width:${s}%"></i></div>`).join('')}
+<button class="btn" onclick="pathView()">اذهب إلى مساري</button></div>`}
+function progressOf(u){const done=Object.values(u.lessons||{}).filter(x=>x>=80).length;return Math.min(100,Math.round(done/12*100))}
+function pathView(){const all=load(),u=all[me];if(!u)return auth();
+if(u.diag===null)return diagnostic();
+$('app').innerHTML=`<div class="card"><h2>مرحباً ${esc(u.name)} 👋</h2>
+<p>تشخيصك: <b>${u.diag}%</b> • مسارك الحالي: <span class="badge">${PATHS[u.path].icon} ${PATHS[u.path].name}</span> • تقدمك: ${progressOf(u)}%</p>
+<div class="bar"><i style="width:${progressOf(u)}%"></i></div>
+<p class="small">تم حفظ تقدمك على هذا الجهاز، وستستأنف من آخر نقطة عند عودتك.</p>
+<button class="btn pink" onclick="logout()">خروج</button></div>
+${PATHS.map(p=>{const locked=p.id>u.path;return `<div class="card ${locked?'locked':''}"><h2>${p.icon} مسار ${p.name} ${locked?'🔒 (يُفتح بعد إتقان المسار الحالي 80%)':''}</h2>
+<div class="grid">${LESSONS[p.id].map((l,i)=>{const sc=(u.lessons||{})[p.id+'_'+i];
+return `<div class="tile"><b>${l.t}</b><br><span class="small">${l.goal}</span><br>${sc!==undefined?`<span class="badge">نتيجتك: ${sc}%</span><br>`:''}
+<button class="btn ${locked?'':'alt'}" ${locked?'disabled':''} onclick="lesson(${p.id},${i})">${sc!==undefined?'إعادة الدرس':'ابدأ الدرس'}</button></div>`}).join('')}</div></div>`}).join('')}`}
+let cur=null,quizAns=[];
+function lesson(p,i){cur={p,i};const l=LESSONS[p][i];quizAns=[null,null,null];
+$('app').innerHTML=`<div class="card"><h2>${PATHS[p].icon} ${l.t}</h2>
+<p><b>هدف الدرس:</b> ${l.goal}</p><p>${l.explain}</p>
+<div class="feed">مثال من الحياة: ${l.example}</div>
+<h3>نشاط تفاعلي</h3><p>${l.act[0]}</p>
+${l.act[1].map((o,j)=>`<button class="opt" onclick="answerAct(this,${j})">${o}</button>`).join('')}
+<div id="actFeed"></div>
+<h3>تقويم تكويني (3 أسئلة)</h3>
+${l.quiz.map((q,qi)=>`<p><b>${qi+1}. ${q[0]}</b></p>${q[1].map((o,j)=>`<button class="opt" id="q${qi}_${j}" onclick="pickQuiz(${qi},${j})">${o}</button>`).join('')}`).join('')}
+<button class="btn" onclick="finishLesson()">إنهاء الدرس وعرض النتيجة</button><p id="qmsg" class="small"></p>
+<button class="btn alt" onclick="pathView()">عودة للمسارات</button></div>`}
+function answerAct(btn,j){const a=LESSONS[cur.p][cur.i].act;const ok=j===a[2];
+btn.classList.add(ok?'right':'wrong');
+$('actFeed').innerHTML=`<div class="feed ${ok?'':'bad'}">${ok?'أحسنت! ':'ليس تماماً. '}${a[3]}</div>`}
+function pickQuiz(qi,j){quizAns[qi]=j;LESSONS[cur.p][cur.i].quiz[qi][1].forEach((_,k)=>$('q'+qi+'_'+k).style.borderColor=k===j?'#7c3aed':'#ddd6fe')}
+function finishLesson(){if(quizAns.includes(null)){$('qmsg').textContent='أجب عن أسئلة التقويم الثلاثة.';return}
+const l=LESSONS[cur.p][cur.i];let correct=0;
+const feeds=l.quiz.map((q,qi)=>{const ok=quizAns[qi]===q[2];if(ok)correct++;
+return `<div class="feed ${ok?'':'bad'}">${qi+1}. ${ok?'صحيحة ✅':'غير صحيحة. الإجابة الصحيحة: '+q[1][q[2]]+' — '}${q[3]}</div>`}).join('');
+const pct=Math.round(correct/3*100);
+const all=load(),u=all[me];u.lessons=u.lessons||{};
+const key=cur.p+'_'+cur.i;u.lessons[key]=Math.max(u.lessons[key]||0,pct);u.last='lesson '+key;
+let extra='';
+if(pct<60){u.support=true;const r=REMEDIAL[cur.i];
+extra=`<h3>نشاط علاجي 🎯</h3><p>نتيجتك أقل من 60%، جرّب هذا النشاط العلاجي لمهارة «${SKILLS[cur.i]}» ثم أعد الدرس:</p><p><b>${r[0]}</b></p>${r[1].map((o,j)=>`<button class="opt" onclick="remedialAns(this,${j})">${o}</button>`).join('')}<div id="remFeed"></div>`}
+else if(pct<80){extra=`<div class="feed bad">نتيجتك بين 60% و79%: راجع الشرح والمثال أعلاه ثم أعد التقويم لتصل إلى الإتقان 80%.</div>`}
+else{extra=`<div class="feed">أتقنت الدرس 🎉 (80% فأكثر).</div>`;
+if(cur.p===2)extra+=`<h3>نشاط إثرائي 🏆</h3><p>${ENRICH[0]}</p><p><b>${ENRICH[1][0]}</b></p>${ENRICH[1][1].map((o,j)=>`<button class="opt" onclick="enrichAns(this,${j})">${o}</button>`).join('')}<div id="enrFeed"></div>`}
+// path mastery -> advance
+const scores=[0,1,2,3].map(i=>u.lessons[u.path+'_'+i]);
+if(scores.every(s=>s!==undefined)&&Math.round(scores.reduce((a,b)=>a+b,0)/4)>=80&&u.path<2){
+u.path++;u.transitions.push(`إتقان المسار ← انتقال إلى ${PATHS[u.path].name}`);
+extra+=`<div class="feed">مبروك! أتقنت مسارك بنسبة 80% فأكثر، فنقلك النظام تلقائياً إلى مسار ${PATHS[u.path].icon} ${PATHS[u.path].name}.</div>`}
+if(u.path===2&&[0,1,2,3].every(i=>(u.lessons['2_'+i]||0)>=80))
+extra+=`<div class="feed">🏅 شارة إتمام: أتقنت المسار المتقدم كاملاً، أحسنت!</div>`;
+save(all);
+$('app').innerHTML=`<div class="card"><h2>نتيجة الدرس: ${pct}%</h2>${feeds}${extra}
+<p class="small">تم حفظ تقدمك على هذا الجهاز.</p>
+<button class="btn" onclick="lesson(${cur.p},${cur.i})">إعادة الدرس</button>
+<button class="btn alt" onclick="pathView()">عودة للمسارات</button></div>`}
+function remedialAns(btn,j){const r=REMEDIAL[cur.i];const ok=j===r[2];btn.classList.add(ok?'right':'wrong');
+$('remFeed').innerHTML=`<div class="feed ${ok?'':'bad'}">${ok?'أحسنت! ':'حاول مجدداً. '}${r[3]}</div>`}
+function enrichAns(btn,j){const ok=j===ENRICH[1][2];btn.classList.add(ok?'right':'wrong');
+$('enrFeed').innerHTML=`<div class="feed ${ok?'':'bad'}">${ok?'تفكير ممتاز! ':'فكّر في فائدة المدرسة. '}${ENRICH[1][3]}</div>`}
+function openTeacher(){const h=localStorage.getItem('acs_teacher_hash');
+if(!h){$('app').innerHTML=`<div class="card"><h2>تفعيل لوحة المعلم</h2>
+<p>هذه أول مرة: اختر رقماً سرياً خاصاً بك للوحة المعلم واحفظه عندك. لا يوجد رقم افتراضي معروف في الكود.</p>
+<label>رقم سري جديد (4 أرقام على الأقل)</label><input id="tpin" type="password" inputmode="numeric">
+<label>تأكيد الرقم</label><input id="tpin2" type="password" inputmode="numeric">
+<button class="btn" onclick="setupTeacher()">تفعيل اللوحة</button><p id="tmsg" class="small"></p></div>`}
+else{$('app').innerHTML=`<div class="card"><h2>لوحة تحكم المعلم</h2>
+<label>الرقم السري للمعلم</label><input id="tpin" type="password" inputmode="numeric">
+<button class="btn" onclick="teacherLogin()">دخول</button><p id="tmsg" class="small"></p></div>`}}
+function setupTeacher(){const a=$('tpin').value.trim(),b=$('tpin2').value.trim();
+if(a.length<4||a!==b){$('tmsg').textContent='الرقمان غير متطابقين أو قصيران.';return}
+localStorage.setItem('acs_teacher_hash',hash(a));teacher()}
+function teacherLogin(){if(hash($('tpin').value.trim())!==localStorage.getItem('acs_teacher_hash')){$('tmsg').textContent='الرقم السري غير صحيح.';return}teacher()}
+function teacherRows(){const all=Object.values(load()).filter(u=>u.diag!==null&&u.diag!==undefined)
+.map(u=>({code:u.code,name:u.name,diag:u.diag,path:u.path,progress:progressOf(u),skills:u.skills||[0,0,0,0],support:!!u.support||u.diag<60,demo:!!u.demo}));
+DEMO.forEach(d=>{if(!all.some(r=>r.code===d.code))all.push({code:d.code,name:d.name,diag:d.diag,path:d.path,progress:d.progress,skills:d.skills,support:d.support,demo:true})});
+return all}
+function teacher(){const rows=teacherRows();
+const counts=[0,1,2].map(p=>rows.filter(r=>r.path===p).length);
+const need=rows.filter(r=>r.support).length;
+$('app').innerHTML=`<div class="card"><h2>لوحة تحكم المعلم 📊</h2>
+<div class="feed bad"><b>ملاحظة صدق:</b> هذه نسخة GitHub Pages الثابتة، فتُحفظ بيانات المتعلمين على جهاز المتصفح هذا فقط. النسخة الخادمية على رابط Muse تحفظ البيانات عبر الأجهزة ومن البيت.</div>
+<p>عدد المتعلمين: <b>${rows.length}</b> • مبتدئ: ${counts[0]} • متوسط: ${counts[1]} • متقدم: ${counts[2]} • يحتاجون دعماً: <b>${need}</b></p>
+<table><tr><th>الاسم</th><th>الرمز</th><th>التشخيص</th><th>المسار</th><th>التقدم</th><th>إتقان المهارات</th><th>الحالة</th></tr>
+${rows.map(r=>`<tr><td>${esc(r.name)}${r.demo?' <span class="badge">تجريبي</span>':''}</td><td>${esc(r.code)}</td><td>${r.diag}%</td><td>${PATHS[r.path].name}</td><td>${r.progress}%</td><td>${r.skills.join('%، ')}%</td><td>${r.support?'⚠️ يحتاج دعماً':'✅ جيد'}</td></tr>`).join('')}
+</table>
+<p class="noprint"><button class="btn" onclick="exportCSV()">تصدير تقرير CSV</button>
+<button class="btn alt" onclick="window.print()">طباعة / حفظ PDF</button></p></div>`}
+function exportCSV(){const rows=teacherRows();
+const csv='﻿الاسم,الرمز,التشخيص,المسار,التقدم,يحتاج دعما\n'+rows.map(r=>[r.name,r.code,r.diag+'%',PATHS[r.path].name,r.progress+'%',r.support?'نعم':'لا'].join(',')).join('\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+a.download='تقرير-المتعلمين.csv';a.click()}
+home();
+</script>
+</body>
+</html>
